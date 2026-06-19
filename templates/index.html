@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Verify Case Citations in Legal Briefs</h2>
+<p style="color:#495057;margin-bottom:24px;">
+  Paste a legal brief or memo. The tool extracts every case citation, checks it against
+  CourtListener's database, and flags citations that don't exist or don't say what they're cited for.
+  Addresses a real problem: lawyers have been sanctioned for filing AI-generated briefs with
+  hallucinated case citations.
+</p>
+
+<div class="how-grid">
+  <div class="how-step">
+    <div class="num">1</div>
+    <div class="desc">Regex extracts every case citation from your brief</div>
+  </div>
+  <div class="how-step">
+    <div class="num">2</div>
+    <div class="desc">Each citation is looked up in CourtListener's free database</div>
+  </div>
+  <div class="how-step">
+    <div class="num">3</div>
+    <div class="desc">If a parenthetical claim exists, Claude checks it against the opinion text</div>
+  </div>
+</div>
+
+<hr>
+
+{% if demos %}
+<h3>Recent Analyses</h3>
+<div class="demo-cards">
+  {% for item in demos %}
+  <a class="demo-card" href="/result/{{ item.analysis.id }}">
+    <div class="title">{{ item.analysis.title }}</div>
+    <div class="sub" style="margin-bottom:8px;">{{ item.analysis.created_at.strftime('%b %d, %Y') }}</div>
+    <div>
+      {% if item.summary.issues > 0 %}
+        <span class="badge badge-not-found">{{ item.summary.issues }} issue{{ 's' if item.summary.issues != 1 else '' }}</span>
+      {% else %}
+        <span class="badge badge-verified">All verified</span>
+      {% endif %}
+      <span style="font-size:.82rem;color:#6c757d;margin-left:8px;">{{ item.summary.total }} citation{{ 's' if item.summary.total != 1 else '' }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+<hr>
+{% endif %}
+
+<h3>Check a Brief</h3>
+<form method="post" action="/analyze">
+  <div class="form-group">
+    <label for="brief_title">Title (optional)</label>
+    <input type="text" id="brief_title" name="brief_title" placeholder="e.g. EPA Regulatory Memo" maxlength="200">
+  </div>
+  <div class="form-group">
+    <label for="brief_text">Brief or Memo Text</label>
+    <textarea id="brief_text" name="brief_text" rows="16" required
+      placeholder="Paste your legal brief or memo here...">{{ demo_brief if demo_mode else '' }}</textarea>
+  </div>
+  <button type="submit">Extract &amp; Verify Citations →</button>
+</form>
+
+<div class="alert alert-info" style="margin-top:24px;">
+  <strong>What this checks:</strong> Whether cited cases exist in CourtListener, and whether
+  parenthetical claims like "(holding that X)" accurately describe the court's actual holding.
+  It does not check citation formatting, jurisdiction fit, or whether the case supports your
+  legal argument more broadly. Not a substitute for legal research.
+</div>
+
+{% endblock %}

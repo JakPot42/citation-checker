@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+
+<a class="back-link" href="/">← Back</a>
+<h2 style="margin-top:16px;">{{ analysis.title }}</h2>
+<p class="meta">Analyzed {{ analysis.created_at.strftime('%B %d, %Y at %H:%M UTC') }}</p>
+
+{% if summary.total == 0 %}
+<div class="alert alert-info">No case citations were detected in this brief.</div>
+{% else %}
+
+<div class="summary-grid">
+  <div class="summary-cell">
+    <div class="num">{{ summary.total }}</div>
+    <div class="lbl">Citations Found</div>
+  </div>
+  <div class="summary-cell">
+    <div class="num num-success">{{ summary.VERIFIED }}</div>
+    <div class="lbl">Verified</div>
+  </div>
+  <div class="summary-cell">
+    <div class="num num-danger">{{ summary.NOT_FOUND }}</div>
+    <div class="lbl">Not Found</div>
+  </div>
+  <div class="summary-cell">
+    <div class="num num-warning">{{ summary.CLAIM_UNSUPPORTED }}</div>
+    <div class="lbl">Claim Issue</div>
+  </div>
+  <div class="summary-cell">
+    <div class="num num-muted">{{ summary.UNVERIFIABLE }}</div>
+    <div class="lbl">Unverifiable</div>
+  </div>
+</div>
+
+{% if summary.issues > 0 %}
+<div class="alert alert-danger">
+  <strong>{{ summary.issues }} potential hallucination{{ 's' if summary.issues != 1 else '' }} detected.</strong>
+  Review the flagged citations carefully before filing or distributing this document.
+</div>
+{% endif %}
+
+{% for r in results %}
+  {% set status = r.status %}
+  {% if status == "NOT_FOUND" %}
+    {% set border_class = "border-danger" %}
+    {% set badge_class = "badge-not-found" %}
+    {% set badge_label = "NOT FOUND" %}
+  {% elif status == "CLAIM_UNSUPPORTED" %}
+    {% set border_class = "border-warning" %}
+    {% set badge_class = "badge-unsupported" %}
+    {% set badge_label = "CLAIM UNSUPPORTED" %}
+  {% elif status == "VERIFIED" %}
+    {% set border_class = "border-success" %}
+    {% set badge_class = "badge-verified" %}
+    {% set badge_label = "VERIFIED" %}
+  {% else %}
+    {% set border_class = "border-secondary" %}
+    {% set badge_class = "badge-unverifiable" %}
+    {% set badge_label = "UNVERIFIABLE" %}
+  {% endif %}
+
+  <div class="card {{ border_class }}">
+    <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:200px;">
+        <div style="font-weight:600;font-size:1rem;margin-bottom:4px;">
+          {{ r.citation.case_name }}
+        </div>
+        <div class="meta" style="margin-bottom:4px;">
+          {{ r.citation.volume }} {{ r.citation.reporter }} {{ r.citation.page }}
+          {% if r.citation.court_year %} ({{ r.citation.court_year }}){% endif %}
+        </div>
+        {% if r.case_name and r.case_name != r.citation.case_name %}
+          <div style="font-size:.82rem;color:#6c757d;">
+            Found as: <em>{{ r.case_name }}</em>
+          </div>
+        {% endif %}
+        {% if r.court %}
+          <div style="font-size:.82rem;color:#6c757d;">
+            Court: {{ r.court }}{% if r.date_filed %} · {{ r.date_filed[:4] }}{% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <div>
+        <span class="badge {{ badge_class }}">{{ badge_label }}</span>
+      </div>
+    </div>
+
+    {% if r.citation.claim_context %}
+      <div class="claim-box">
+        <strong style="font-size:.78rem;color:#6c757d;text-transform:uppercase;letter-spacing:.04em;">
+          Parenthetical claim
+        </strong><br>
+        "{{ r.citation.claim_context }}"
+        {% if r.claim_check %}
+          <span class="badge" style="margin-left:8px;
+            {% if r.claim_check == 'SUPPORTED' %}background:#d1e7dd;color:#0a3622;
+            {% elif r.claim_check == 'UNSUPPORTED' %}background:#fff3cd;color:#664d03;
+            {% else %}background:#e2e3e5;color:#41464b;{% endif %}">
+            {{ r.claim_check }}
+          </span>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if r.explanation %}
+      <div class="explanation">{{ r.explanation }}</div>
+    {% endif %}
+
+    {% if r.url %}
+      <div style="margin-top:8px;">
+        <a class="cl-link" href="{{ r.url }}" target="_blank" rel="noopener">
+          View on CourtListener →
+        </a>
+      </div>
+    {% endif %}
+  </div>
+{% endfor %}
+
+<hr>
+<div class="alert alert-info">
+  <strong>Limitations:</strong> This tool checks whether cited cases exist in CourtListener
+  and whether parenthetical claims match the opinion text. It does not check citation formatting
+  (Bluebook compliance), whether the case is good law, or whether the legal argument is sound.
+  Not a substitute for a trained legal researcher. Not legal advice.
+</div>
+{% endif %}
+
+{% endblock %}
