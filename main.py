@@ -41,6 +41,8 @@ def index(request: Request, db: Session = Depends(get_db)):
     return templates.TemplateResponse(request, "index.html", ctx)
 
 
+_MAX_BRIEF_CHARS = 20_000
+
 @app.post("/analyze", response_class=RedirectResponse)
 def analyze(
     request: Request,
@@ -48,6 +50,11 @@ def analyze(
     brief_title: str = Form("Untitled Brief"),
     db: Session = Depends(get_db),
 ):
+    if len(brief_text) > _MAX_BRIEF_CHARS:
+        ctx = _base_ctx(request)
+        ctx.update({"demos": [], "demo_brief": _DEMO_BRIEF.strip(),
+                    "error": f"Brief too long ({len(brief_text):,} chars). Maximum is {_MAX_BRIEF_CHARS:,} characters."})
+        return templates.TemplateResponse(request, "index.html", ctx, status_code=422)
     citations = extract_citations(brief_text)
 
     results = []
