@@ -127,11 +127,20 @@ def test_multiple_citations_in_brief():
     assert len(cits) == 4
 
 
-def test_demo_brief_has_chevron():
+def test_demo_brief_has_loper_bright():
     from claim_verifier import _DEMO_BRIEF
     cits = extract_citations(_DEMO_BRIEF)
     citation_strings = [c.citation_string() for c in cits]
-    assert "467 U.S. 837" in citation_strings
+    assert "603 U.S. 369" in citation_strings
+
+
+def test_demo_brief_does_not_cite_overruled_chevron():
+    # The tool checks existence and claim accuracy, not later history. The demo
+    # must not present Chevron (overruled by Loper Bright, 2024) as a clean pass.
+    from claim_verifier import _DEMO_BRIEF
+    cits = extract_citations(_DEMO_BRIEF)
+    citation_strings = [c.citation_string() for c in cits]
+    assert "467 U.S. 837" not in citation_strings
 
 
 def test_demo_brief_has_fake_citation():

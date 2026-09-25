@@ -4,7 +4,7 @@
 
 Lawyers have been sanctioned multiple times for filing AI-generated briefs with hallucinated case citations — real citations to cases that don't exist, or citations to real cases that don't say what the brief claims. This tool catches both.
 
-**Live demo:** https://citation-checker.onrender.com
+**Live demo:** https://citation-checker-9d3a.onrender.com
 
 ---
 
@@ -45,7 +45,7 @@ The pre-loaded demo memo cites four cases:
 
 | Case | Citation | Result |
 |---|---|---|
-| Chevron v. NRDC | 467 U.S. 837 | VERIFIED — claim accurate |
+| Loper Bright Enterprises v. Raimondo | 603 U.S. 369 | VERIFIED — claim accurate |
 | Environmental Defense Alliance v. EPA | 892 F.3d 244 | NOT FOUND — fabricated case |
 | Daubert v. Merrell Dow | 509 U.S. 579 | VERIFIED — claim accurate |
 | Brown v. Board of Education | 347 U.S. 483 | CLAIM UNSUPPORTED — real case, wrong holding cited |
@@ -84,6 +84,7 @@ pytest tests/ -v
 
 ## Honest limitations
 
+- **It does not check whether a case is still good law.** VERIFIED means the case exists and, where the brief makes a claim about it, that the claim matches what the case says. It does not mean the case is still binding. The tool never looks at later history, so a case that has been overruled, reversed, or limited can still come back VERIFIED. Example: *Chevron U.S.A., Inc. v. NRDC*, 467 U.S. 837 (1984) exists and a brief can describe its holding accurately, but *Loper Bright Enterprises v. Raimondo*, 603 U.S. 369 (2024) overruled it. This tool would mark a Chevron citation VERIFIED. Checking whether a case is still good law needs a citator such as Shepard's or KeyCite.
 - **Federal reporters only.** State court reporters are not currently extracted.
 - **CourtListener coverage.** Not every published case is in CourtListener, especially older or state court cases. A `NOT FOUND` result in DEMO_MODE=False means the case wasn't found — not necessarily that it's hallucinated.
 - **Claim verification is hard.** Whether a case "holds" something depends on context, jurisdiction, and legal interpretation. Claude's claim check is a heuristic, not a legal opinion.
@@ -92,4 +93,4 @@ pytest tests/ -v
 
 ---
 
-*Part of a defense and legal-tech portfolio. This is project 24.*
+*Part of a defense and legal-tech portfolio.*

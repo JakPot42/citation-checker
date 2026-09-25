@@ -146,12 +146,13 @@ TO:   Senior Partner
 FROM: Associate Attorney
 RE:   EPA Regulatory Authority and Evidentiary Standards
 
-I.  CHEVRON DEFERENCE
+I.  STANDARD OF REVIEW FOR AGENCY INTERPRETATIONS
 
-Under the foundational doctrine established in Chevron U.S.A., Inc. v. Natural
-Resources Defense Council, 467 U.S. 837 (1984) (holding that courts must defer
-to an agency's reasonable interpretation of an ambiguous statute it administers),
-the EPA's interpretation of "stationary source" is entitled to deference.
+Under Loper Bright Enterprises v. Raimondo, 603 U.S. 369 (2024) (holding that
+courts must exercise their independent judgment in deciding whether an agency
+has acted within its statutory authority, and may not defer to an agency's
+interpretation simply because a statute is ambiguous), the court will decide
+the best reading of "stationary source" itself rather than deferring to the EPA.
 
 II.  RECENT CIRCUIT AUTHORITY
 
@@ -176,12 +177,12 @@ seek public comment renders the rule procedurally defective.
 _DEMO_RESULTS = [
     {
         "status": VERIFIED,
-        "case_name": "Chevron U.S.A., Inc. v. Natural Resources Defense Council",
+        "case_name": "Loper Bright Enterprises v. Raimondo",
         "court": "scotus",
-        "date_filed": "1984-06-25",
-        "url": "https://www.courtlistener.com/opinion/111170/chevron-usa-inc-v-natural-resources-defense-council/",
+        "date_filed": "2024-06-28",
+        "url": "https://www.courtlistener.com/opinion/9986254/loper-bright-enterprises-v-raimondo/",
         "claim_check": "SUPPORTED",
-        "explanation": "Chevron established the two-step deference framework for judicial review of agency statutory interpretation — the claim accurately describes the holding.",
+        "explanation": "Loper Bright held that courts must use their own independent judgment on whether an agency acted within its statutory authority, and overruled Chevron deference. The claim accurately describes the holding. This check does not cover later history: whether a case has since been overruled or limited is not verified here.",
     },
     {
         "status": NOT_FOUND,
@@ -217,7 +218,7 @@ def _demo_result(citation: Citation) -> dict:
     """Return pre-baked demo result matched by citation string."""
     key = citation.citation_string()
     mapping = {
-        "467 U.S. 837": 0,
+        "603 U.S. 369": 0,
         "892 F.3d 244": 1,
         "509 U.S. 579": 2,
         "347 U.S. 483": 3,

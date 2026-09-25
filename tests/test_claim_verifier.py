@@ -28,8 +28,8 @@ def _make_citation(volume="467", reporter="U.S.", page="837",
 
 # ─── Demo mode results ──────────────────────────────────────────────────────
 
-def test_demo_chevron_verified():
-    cit = _make_citation(volume="467", reporter="U.S.", page="837")
+def test_demo_loper_bright_verified():
+    cit = _make_citation(volume="603", reporter="U.S.", page="369")
     result = _demo_result(cit)
     assert result["status"] == VERIFIED
 
@@ -101,8 +101,8 @@ def test_error_result_unverifiable():
 
 # ─── verify_citation in DEMO_MODE ──────────────────────────────────────────
 
-def test_verify_citation_demo_mode_chevron():
-    cit = _make_citation(volume="467", reporter="U.S.", page="837")
+def test_verify_citation_demo_mode_loper_bright():
+    cit = _make_citation(volume="603", reporter="U.S.", page="369")
     with patch("claim_verifier.DEMO_MODE", True):
         result = verify_citation(cit)
     assert result["status"] == VERIFIED
